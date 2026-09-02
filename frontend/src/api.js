@@ -23,12 +23,19 @@ async function request(path, { method = "GET", token, body, isFormData = false }
   });
 
   if (!res.ok) {
-    let detail = res.statusText;
+    let detail = "";
     try {
       const data = await res.json();
-      detail = data.detail || JSON.stringify(data);
+      if (data && typeof data === "object") {
+        detail = data.detail || data.message || data.msg || (Object.keys(data).length > 0 ? JSON.stringify(data) : "");
+      } else if (typeof data === "string") {
+        detail = data;
+      }
     } catch {
       /* ignore */
+    }
+    if (!detail || detail === "{}") {
+      detail = res.statusText || `שגיאת תקשורת עם השרת (${res.status}). אנא נסו לרענן שוב.`;
     }
     throw new Error(detail);
   }

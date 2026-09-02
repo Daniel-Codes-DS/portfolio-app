@@ -25,13 +25,21 @@ export default function Login() {
       return;
     }
 
-    const { data, error: authError } =
-      mode === "login"
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password });
+    try {
+      const { data, error: authError } =
+        mode === "login"
+          ? await supabase.auth.signInWithPassword({ email, password })
+          : await supabase.auth.signUp({ email, password });
 
-    setLoading(false);
-    if (authError) { setError(authError.message); return; }
+      setLoading(false);
+      if (authError) {
+        let msg = authError.message || "";
+        if (!msg || msg === "{}") {
+          msg = "שגיאת התחברות. אנא ודאו שכתובת האימייל והסיסמה נכונות, או נסו לרענן שוב.";
+        }
+        setError(msg);
+        return;
+      }
 
     if (mode === "signup") {
       // Record consent in DB for legal audit. Non-blocking — failure does not prevent signup.
@@ -53,7 +61,12 @@ export default function Login() {
         setInfo(t("login.emailSent"));
       }
     }
+  } catch (err) {
+    setLoading(false);
+    console.error("Auth submit error:", err);
+    setError(err?.message || "שגיאת תקשורת. אנא נסו שוב.");
   }
+}
 
   async function handleGoogleLogin() {
     setLoading(true); setError("");
