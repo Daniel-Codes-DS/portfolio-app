@@ -119,6 +119,33 @@ export default function PortfolioDetail({ token, portfolioId, onBack }) {
       <DisclaimerBanner />
       <section className="card">
         <h2>{t("portfolio.analysisTitle")}</h2>
+
+        <div
+          style={{
+            background: "rgba(31, 122, 108, 0.07)",
+            border: "1px solid rgba(31, 122, 108, 0.2)",
+            borderRadius: "10px",
+            padding: "0.85rem 1.05rem",
+            marginBottom: "1rem",
+            fontSize: "0.88rem",
+            lineHeight: 1.55,
+          }}
+        >
+          <div style={{ fontWeight: 600, marginBottom: "0.35rem" }}>
+            {t("portfolio.analysisDesc")}
+          </div>
+          <ol style={{ margin: 0, paddingInlineStart: "1.25rem", display: "flex", flexDirection: "column", gap: "0.2rem" }}>
+            {(t("portfolio.analysisSteps") || []).map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+          {holdingsCount === 0 && (
+            <div style={{ marginTop: "0.5rem", fontWeight: 600, color: "#b26a00" }}>
+              ⚠️ {t("portfolio.analysisNeedHoldings")}
+            </div>
+          )}
+        </div>
+
         <button onClick={handleRunAnalysis} disabled={analyzing || holdingsCount === 0}>
           {analyzing ? t("portfolio.running") : t("portfolio.runBtn")}
         </button>

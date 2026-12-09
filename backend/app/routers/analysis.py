@@ -2,6 +2,7 @@
 # analysis.py - קובץ מלא, להחלפה מוחלטת
 # ============================================================
 import logging
+import math
 import uuid
 
 import pandas as pd
@@ -54,7 +55,31 @@ def _get_owned_portfolio(supabase, portfolio_id, user_id):
 
 
 def _safe_float(value):
-    return float(value) if pd.notna(value) else None
+    if value is None or pd.isna(value):
+        return None
+    f = float(value)
+    return f if math.isfinite(f) else None
+
+
+def _sanitize_json(obj):
+    """Recursively replace NaN/Inf and numpy scalars so FastAPI JSONResponse never crashes."""
+    if isinstance(obj, dict):
+        return {k: _sanitize_json(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize_json(v) for v in obj]
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    try:
+        if pd.isna(obj):
+            return None
+    except (TypeError, ValueError):
+        pass
+    if hasattr(obj, "item") and callable(obj.item):
+        val = obj.item()
+        if isinstance(val, float) and not math.isfinite(val):
+            return None
+        return val
+    return obj
 
 
 @router.post("")
@@ -130,7 +155,7 @@ def run_analysis(portfolio_id: str, request: Request, user=Depends(get_current_u
     analysis_id = run_resp.data[0]["id"]
     logger.info("Analysis %s completed for portfolio %s (lang=%s)", analysis_id, portfolio_id, language)
 
-    return {
+    return _sanitize_json({
         "analysis_id":     analysis_id,
         "report_text":     ai_result["report_text"],
         "target_weights":  ai_result["target_weights"],
@@ -138,12 +163,13 @@ def run_analysis(portfolio_id: str, request: Request, user=Depends(get_current_u
         "annual_return":   _safe_float(m["annual_return"]),
         "annual_vol":      _safe_float(m["annual_vol"]),
         "sharpe_ratio":    _safe_float(m["sharpe_ratio"]),
+        "hhi_concentration": _safe_float(m["hhi_concentration"]),
         "portfolio_dividend_yield": _safe_float(m.get("portfolio_dividend_yield")),
         "portfolio_expense_ratio": _safe_float(m.get("portfolio_expense_ratio")),
         "pdf_storage_path": pdf_path,
         "current_holdings": m["summary_df"].to_dict("records"),
         "performance_history": m.get("performance_history", []),
-    }
+    })
 
 
 @router.get("")

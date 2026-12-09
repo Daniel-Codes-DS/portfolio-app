@@ -177,7 +177,14 @@ export default {
     currentValue: "Total Value",
     weight: "Weight",
     pnl: "PnL",
-    analysisTitle: "Analysis",
+    analysisTitle: "Portfolio Analysis",
+    analysisDesc: "Clicking \"Run New Analysis\" executes 3 automated steps:",
+    analysisSteps: [
+      "Fetches live prices and market history from Yahoo Finance to compute portfolio value, annual return, volatility, Sharpe ratio, dividend yield, and expense ratio.",
+      "Runs a 5-agent AI analyst crew (composition, risk, performance, cost-benefit, and chief strategist) to produce a full report and target weights.",
+      "Builds the interactive dashboard, rebalancing simulator, and a downloadable PDF report."
+    ],
+    analysisNeedHoldings: "Upload a holdings file in the Holdings card above to enable portfolio analysis.",
     runBtn: "Run New Analysis",
     running: "Running analysis... (up to a minute)",
     portfolioValue: "Portfolio Value",
@@ -275,5 +282,12 @@ export default {
     latencyLabel: "Latency",
     rerankerLabel: "Reranker",
     emptyChat: "Start a conversation grounded in your uploaded financial documents.",
+    manageDocsBtn: "Upload & Manage Documents",
+    starterPrompts: [
+      "What are the main risk factors mentioned in the documents?",
+      "Summarize the key financial metrics and numbers",
+      "What are the expense ratios, exposures, and yields?"
+    ],
+    enterHint: "Press Enter to send · Shift+Enter for new line",
   },
 };
