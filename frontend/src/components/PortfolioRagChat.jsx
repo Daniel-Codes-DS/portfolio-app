@@ -2,36 +2,100 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { useLang } from "../i18n/LangContext";
 
+function IconDoc({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="8" y1="13" x2="16" y2="13" />
+      <line x1="8" y1="17" x2="13" y2="17" />
+    </svg>
+  );
+}
+
+function IconUpload({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="17 8 12 3 7 8" />
+      <line x1="12" y1="3" x2="12" y2="15" />
+    </svg>
+  );
+}
+
+function IconSend({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="22" y1="2" x2="11" y2="13" />
+      <polygon points="22 2 15 22 11 13 2 9 22 2" />
+    </svg>
+  );
+}
+
+function IconSliders({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="4" y1="21" x2="4" y2="14" />
+      <line x1="4" y1="10" x2="4" y2="3" />
+      <line x1="12" y1="21" x2="12" y2="12" />
+      <line x1="12" y1="8" x2="12" y2="3" />
+      <line x1="20" y1="21" x2="20" y2="16" />
+      <line x1="20" y1="12" x2="20" y2="3" />
+      <line x1="1" y1="14" x2="7" y2="14" />
+      <line x1="9" y1="8" x2="15" y2="8" />
+      <line x1="17" y1="16" x2="23" y2="16" />
+    </svg>
+  );
+}
+
+function IconChevron({ open, size = 14 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 0.15s ease" }}
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
+}
+
 function GroundednessBadge({ score, label }) {
   const pct = Math.round((score ?? 1) * 100);
-  let bg = "rgba(220, 38, 38, 0.14)";
+  let bg = "rgba(185, 28, 28, 0.1)";
   let fg = "#b91c1c";
-  let border = "rgba(220, 38, 38, 0.3)";
+  let border = "rgba(185, 28, 28, 0.25)";
   if (score >= 0.8) {
-    bg = "rgba(16, 185, 129, 0.14)";
+    bg = "rgba(4, 120, 87, 0.1)";
     fg = "#047857";
-    border = "rgba(16, 185, 129, 0.3)";
+    border = "rgba(4, 120, 87, 0.25)";
   } else if (score >= 0.5) {
-    bg = "rgba(245, 158, 11, 0.16)";
-    fg = "#92400e";
-    border = "rgba(245, 158, 11, 0.35)";
+    bg = "rgba(180, 83, 9, 0.1)";
+    fg = "#b45309";
+    border = "rgba(180, 83, 9, 0.25)";
   }
   return (
     <span
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: "0.3rem",
-        padding: "0.2rem 0.65rem",
-        borderRadius: "999px",
-        fontSize: "0.76rem",
+        padding: "0.18rem 0.58rem",
+        borderRadius: "6px",
+        fontSize: "0.75rem",
         fontWeight: 600,
+        fontFamily: "var(--font-mono)",
         backgroundColor: bg,
         color: fg,
         border: `1px solid ${border}`,
       }}
     >
-      ✓ {label}: {pct}%
+      {label}: {pct}%
     </span>
   );
 }
@@ -143,107 +207,51 @@ export default function PortfolioRagChat({ token, portfolioId }) {
   const starterPrompts = Array.isArray(t("rag.starterPrompts")) ? t("rag.starterPrompts") : [];
 
   return (
-    <section
-      className="card"
-      style={{
-        marginTop: "1.25rem",
-        padding: "1.35rem 1.5rem",
-        borderRadius: "14px",
-      }}
-    >
-      {/* Header Row */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          flexWrap: "wrap",
-          gap: "0.75rem",
-          marginBottom: "1rem",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          <div
-            style={{
-              width: "38px",
-              height: "38px",
-              borderRadius: "10px",
-              background: "linear-gradient(135deg, #1f7a6c, #0ea5e9)",
-              color: "#fff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "1.15rem",
-              flexShrink: 0,
-            }}
-          >
-            💬
+    <section className="card rag-panel">
+      {/* Institutional Header */}
+      <div className="rag-header">
+        <div className="rag-header-main">
+          <div className="rag-icon-badge" aria-hidden="true">
+            <IconDoc size={18} />
           </div>
           <div>
-            <h2 style={{ margin: 0, fontSize: "1.15rem" }}>{t("rag.title")}</h2>
-            <p style={{ margin: "0.15rem 0 0", fontSize: "0.86rem", opacity: 0.78 }}>
-              {t("rag.subtitle")}
-            </p>
+            <div className="rag-eyebrow">DOCUMENT INTELLIGENCE · HYBRID RAG</div>
+            <h2 className="rag-title">{t("rag.title")}</h2>
+            <p className="rag-subtitle">{t("rag.subtitle")}</p>
           </div>
         </div>
 
         <button
           type="button"
-          className="secondary"
+          className="rag-docs-toggle"
           onClick={() => setShowDocs((v) => !v)}
-          style={{
-            marginTop: 0,
-            fontSize: "0.84rem",
-            padding: "0.45rem 0.85rem",
-            borderRadius: "999px",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.4rem",
-          }}
         >
-          <span>📄</span>
-          <span>
-            {t("rag.manageDocsBtn")} ({docs.length})
-          </span>
-          <span style={{ opacity: 0.65 }}>{showDocs ? "▴" : "▾"}</span>
+          <IconDoc size={15} />
+          <span>{t("rag.manageDocsBtn")}</span>
+          <span className="rag-count-pill">{docs.length}</span>
+          <IconChevron open={showDocs} />
         </button>
       </div>
 
-      {error && <p className="error" style={{ marginBottom: "0.85rem" }}>{error}</p>}
+      {error && <p className="error" style={{ marginBottom: "0.9rem" }}>{error}</p>}
 
-      {/* Collapsible Document Management Drawer */}
+      {/* Collapsible Document Management Bar */}
       {showDocs && (
-        <div
-          style={{
-            padding: "1rem",
-            borderRadius: "12px",
-            background: "rgba(128, 128, 128, 0.05)",
-            border: "1px dashed var(--hairline, rgba(128,128,128,0.3))",
-            marginBottom: "1rem",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "0.6rem",
-              alignItems: "center",
-              marginBottom: docs.length > 0 ? "0.85rem" : 0,
-            }}
-          >
+        <div className="rag-docs-drawer">
+          <div className="rag-upload-grid">
             <input
               type="text"
+              className="rag-input"
               value={ticker}
               onChange={(e) => setTicker(e.target.value)}
               placeholder={t("rag.tickerPlaceholder")}
-              style={{ maxWidth: "190px", margin: 0, borderRadius: "8px" }}
               dir="ltr"
             />
             <select
+              className="rag-select"
               value={docType}
               onChange={(e) => setDocType(e.target.value)}
               aria-label={t("rag.docTypeLabel")}
-              style={{ maxWidth: "200px", margin: 0, borderRadius: "8px" }}
             >
               <option value="research">{t("rag.docTypes.research")}</option>
               <option value="10k">{t("rag.docTypes.10k")}</option>
@@ -251,16 +259,9 @@ export default function PortfolioRagChat({ token, portfolioId }) {
               <option value="broker_statement">{t("rag.docTypes.broker_statement")}</option>
             </select>
 
-            <label
-              className="upload-button"
-              style={{
-                margin: 0,
-                borderRadius: "8px",
-                padding: "0.52rem 0.95rem",
-                fontSize: "0.86rem",
-              }}
-            >
-              {uploading ? t("rag.uploading") : `⬆ ${t("rag.uploadBtn")}`}
+            <label className="rag-upload-btn">
+              <IconUpload />
+              <span>{uploading ? t("rag.uploading") : t("rag.uploadBtn")}</span>
               <input
                 type="file"
                 accept=".pdf,.txt,.md"
@@ -272,62 +273,34 @@ export default function PortfolioRagChat({ token, portfolioId }) {
           </div>
 
           {loadingDocs ? (
-            <p className="empty-state" style={{ margin: "0.5rem 0 0" }}>{t("loading")}</p>
+            <p className="rag-empty-docs">{t("loading")}</p>
           ) : docs.length === 0 ? (
-            <p className="empty-state" style={{ padding: "0.5rem 0 0", margin: 0, fontSize: "0.86rem" }}>
-              {t("rag.noDocs")}
-            </p>
+            <p className="rag-empty-docs">{t("rag.noDocs")}</p>
           ) : (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            <div className="rag-doc-chips">
               {docs.map((doc) => (
-                <div
-                  key={doc.id}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.5rem",
-                    padding: "0.35rem 0.7rem",
-                    borderRadius: "999px",
-                    fontSize: "0.82rem",
-                    background: "var(--surface, #fff)",
-                    border: "1px solid var(--hairline, rgba(128,128,128,0.25))",
-                  }}
-                >
+                <div key={doc.id} className="rag-doc-chip">
+                  <IconDoc size={13} />
                   <span style={{ fontWeight: 600 }}>{doc.title}</span>
                   {doc.ticker && (
-                    <span
-                      dir="ltr"
-                      style={{
-                        fontSize: "0.74rem",
-                        padding: "0.08rem 0.4rem",
-                        borderRadius: "6px",
-                        background: "rgba(31, 122, 108, 0.12)",
-                        color: "var(--accent, #1f7a6c)",
-                        fontWeight: 600,
-                      }}
-                    >
+                    <span className="rag-doc-ticker" dir="ltr">
                       {doc.ticker}
                     </span>
                   )}
-                  <span style={{ opacity: 0.65, fontSize: "0.76rem" }}>
-                    ({doc.metadata?.chunk_count ?? "—"} {t("rag.chunksLabel")})
+                  <span style={{ opacity: 0.65, fontSize: "0.75rem" }}>
+                    {doc.metadata?.chunk_count ?? "—"} {t("rag.chunksLabel")}
                   </span>
                   <button
                     type="button"
+                    className="rag-doc-remove"
                     onClick={() => handleDelete(doc.id)}
                     title={t("rag.deleteBtn")}
-                    style={{
-                      background: "none",
-                      border: "none",
-                      color: "var(--danger, #c62828)",
-                      padding: "0 0.2rem",
-                      margin: 0,
-                      fontSize: "0.85rem",
-                      cursor: "pointer",
-                      lineHeight: 1,
-                    }}
+                    aria-label={t("rag.deleteBtn")}
                   >
-                    ✕
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
                   </button>
                 </div>
               ))}
@@ -336,53 +309,23 @@ export default function PortfolioRagChat({ token, portfolioId }) {
         </div>
       )}
 
-      {/* Chat Conversation Area */}
-      <div
-        style={{
-          minHeight: "190px",
-          maxHeight: "440px",
-          overflowY: "auto",
-          padding: "1rem",
-          borderRadius: "12px",
-          background: "rgba(128, 128, 128, 0.04)",
-          border: "1px solid var(--hairline, rgba(128,128,128,0.18))",
-          marginBottom: "0.9rem",
-          display: "flex",
-          flexDirection: "column",
-          gap: "0.85rem",
-        }}
-      >
+      {/* Conversation Thread */}
+      <div className="rag-thread">
         {messages.length === 0 ? (
-          <div style={{ margin: "auto 0", textAlign: "center", padding: "0.75rem 0.5rem" }}>
-            <p style={{ margin: "0 0 0.85rem", opacity: 0.75, fontSize: "0.92rem" }}>
-              {t("rag.emptyChat")}
-            </p>
+          <div className="rag-empty-state">
+            <p className="rag-empty-title">{t("rag.emptyChat")}</p>
             {starterPrompts.length > 0 && (
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  justifyContent: "center",
-                  gap: "0.5rem",
-                }}
-              >
+              <div className="rag-starter-grid">
                 {starterPrompts.map((promptText, idx) => (
                   <button
                     key={idx}
                     type="button"
-                    className="secondary"
+                    className="rag-starter-card"
                     disabled={asking}
                     onClick={() => submitQuestion(promptText)}
-                    style={{
-                      marginTop: 0,
-                      fontSize: "0.82rem",
-                      fontWeight: 500,
-                      padding: "0.42rem 0.8rem",
-                      borderRadius: "999px",
-                      opacity: 0.9,
-                    }}
                   >
-                    ✨ {promptText}
+                    <span>{promptText}</span>
+                    <span style={{ opacity: 0.45, flexShrink: 0 }} aria-hidden="true">↗</span>
                   </button>
                 ))}
               </div>
@@ -391,61 +334,23 @@ export default function PortfolioRagChat({ token, portfolioId }) {
         ) : (
           messages.map((msg, idx) =>
             msg.role === "user" ? (
-              <div
-                key={idx}
-                style={{
-                  alignSelf: "flex-start",
-                  background: "var(--accent, #1f7a6c)",
-                  color: "#ffffff",
-                  padding: "0.7rem 1rem",
-                  borderRadius: "14px 14px 14px 4px",
-                  maxWidth: "82%",
-                  fontSize: "0.93rem",
-                  lineHeight: 1.5,
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-                }}
-              >
+              <div key={idx} className="rag-msg-user">
                 {msg.text}
               </div>
             ) : (
-              <div
-                key={idx}
-                style={{
-                  alignSelf: "stretch",
-                  background: "var(--surface, #ffffff)",
-                  color: "var(--ink, inherit)",
-                  padding: "1rem 1.15rem",
-                  borderRadius: "14px",
-                  border: "1px solid var(--hairline, rgba(128,128,128,0.2))",
-                  boxShadow: "0 2px 10px rgba(0,0,0,0.04)",
-                }}
-              >
-                <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.7, fontSize: "0.94rem" }}>
-                  {msg.data.answer}
-                </div>
+              <div key={idx} className="rag-msg-assistant">
+                <div className="rag-msg-body">{msg.data.answer}</div>
 
-                {/* Metadata & Groundedness Bar */}
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    alignItems: "center",
-                    gap: "0.65rem",
-                    marginTop: "0.8rem",
-                    paddingTop: "0.65rem",
-                    borderTop: "1px solid var(--hairline, rgba(128,128,128,0.15))",
-                    fontSize: "0.78rem",
-                  }}
-                >
+                <div className="rag-msg-meta">
                   <GroundednessBadge
                     score={msg.data.groundedness}
                     label={t("rag.groundednessLabel")}
                   />
-                  <span style={{ opacity: 0.7 }}>
+                  <span>
                     {t("rag.rerankerLabel")}: <strong>{msg.data.reranker_used}</strong>
                   </span>
-                  <span style={{ opacity: 0.7 }}>
-                    {t("rag.latencyLabel")}: <strong>{msg.data.latency_ms}ms</strong>
+                  <span>
+                    {t("rag.latencyLabel")}: <strong>{msg.data.latency_ms} ms</strong>
                   </span>
                 </div>
 
@@ -455,7 +360,7 @@ export default function PortfolioRagChat({ token, portfolioId }) {
                       margin: "0.5rem 0 0",
                       paddingInlineStart: "1.2rem",
                       color: "#b45309",
-                      fontSize: "0.81rem",
+                      fontSize: "0.8rem",
                     }}
                   >
                     {msg.data.warnings.map((w, wIdx) => (
@@ -465,28 +370,16 @@ export default function PortfolioRagChat({ token, portfolioId }) {
                 )}
 
                 {msg.data.sources && msg.data.sources.length > 0 && (
-                  <details style={{ marginTop: "0.65rem", fontSize: "0.83rem" }}>
-                    <summary style={{ cursor: "pointer", fontWeight: 600, opacity: 0.88 }}>
-                      📚 {t("rag.sourcesTitle")} ({msg.data.sources.length})
+                  <details className="rag-sources-details">
+                    <summary className="rag-sources-summary">
+                      <IconDoc size={14} />
+                      <span>
+                        {t("rag.sourcesTitle")} ({msg.data.sources.length})
+                      </span>
                     </summary>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "0.5rem",
-                        marginTop: "0.55rem",
-                      }}
-                    >
+                    <div>
                       {msg.data.sources.map((src) => (
-                        <div
-                          key={src.n}
-                          style={{
-                            padding: "0.6rem 0.8rem",
-                            borderRadius: "8px",
-                            background: "rgba(128, 128, 128, 0.06)",
-                            borderInlineStart: "3px solid var(--accent, #1f7a6c)",
-                          }}
-                        >
+                        <div key={src.n} className="rag-source-item">
                           <div style={{ fontWeight: 600, marginBottom: "0.2rem" }}>
                             [{src.n}] {src.source_name}
                             {src.ticker ? ` · ${src.ticker}` : ""} · {t("rag.pageLabel")} {src.page_num}
@@ -507,116 +400,68 @@ export default function PortfolioRagChat({ token, portfolioId }) {
           <div
             style={{
               alignSelf: "flex-start",
-              padding: "0.6rem 0.95rem",
-              borderRadius: "12px",
-              background: "rgba(128, 128, 128, 0.08)",
-              fontSize: "0.86rem",
-              opacity: 0.8,
+              padding: "0.55rem 0.9rem",
+              borderRadius: "8px",
+              background: "rgba(100, 116, 139, 0.1)",
+              fontSize: "0.85rem",
+              opacity: 0.85,
             }}
           >
-            ⏳ {t("rag.sending")}
+            {t("rag.sending")}
           </div>
         )}
         <div ref={chatEndRef} />
       </div>
 
-      {/* Modern Chat Composer */}
+      {/* Unified Query Composer */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           submitQuestion();
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            gap: "0.65rem",
-            alignItems: "flex-end",
-            padding: "0.55rem 0.65rem",
-            borderRadius: "12px",
-            border: "1.5px solid var(--hairline, rgba(128,128,128,0.3))",
-            background: "var(--surface, #ffffff)",
-          }}
-        >
+        <div className="rag-composer">
           <textarea
+            className="rag-textarea"
             rows={2}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={t("rag.askPlaceholder")}
             disabled={asking}
-            style={{
-              flex: 1,
-              margin: 0,
-              border: "none",
-              outline: "none",
-              background: "transparent",
-              resize: "none",
-              fontSize: "0.94rem",
-              lineHeight: 1.5,
-              padding: "0.25rem 0.35rem",
-              boxShadow: "none",
-            }}
           />
           <button
             type="submit"
+            className="rag-send-btn"
             disabled={asking || !question.trim()}
-            style={{
-              marginTop: 0,
-              borderRadius: "10px",
-              padding: "0.6rem 1.15rem",
-              whiteSpace: "nowrap",
-              fontWeight: 600,
-            }}
           >
-            {asking ? "..." : `➤ ${t("rag.sendBtn")}`}
+            <IconSend />
+            <span>{asking ? "..." : t("rag.sendBtn")}</span>
           </button>
         </div>
 
-        {/* Footer Controls: Hint + Collapsible Advanced Retrieval Settings */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "0.5rem",
-            marginTop: "0.45rem",
-            fontSize: "0.78rem",
-          }}
-        >
-          <span style={{ opacity: 0.6 }}>{t("rag.enterHint")}</span>
-
+        <div className="rag-composer-footer">
+          <span>{t("rag.enterHint")}</span>
           <button
             type="button"
-            className="link-button"
+            className="rag-adv-toggle"
             onClick={() => setShowAdvanced((v) => !v)}
-            style={{ margin: 0, padding: 0, fontSize: "0.8rem", textDecoration: "none" }}
           >
-            ⚙️ {t("rag.advancedLabel")} {showAdvanced ? "▴" : "▾"}
+            <IconSliders />
+            <span>{t("rag.advancedLabel")}</span>
+            <IconChevron open={showAdvanced} size={13} />
           </button>
         </div>
 
         {showAdvanced && (
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "1rem",
-              alignItems: "center",
-              marginTop: "0.55rem",
-              padding: "0.65rem 0.85rem",
-              borderRadius: "10px",
-              background: "rgba(128, 128, 128, 0.06)",
-              fontSize: "0.83rem",
-            }}
-          >
-            <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", margin: 0 }}>
+          <div className="rag-adv-bar">
+            <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", margin: 0 }}>
               <span>{t("rag.modeLabel")}:</span>
               <select
+                className="rag-select"
                 value={mode}
                 onChange={(e) => setMode(e.target.value)}
-                style={{ width: "auto", margin: 0, padding: "0.25rem 0.5rem", borderRadius: "6px" }}
+                style={{ width: "auto", height: "32px", fontSize: "0.82rem" }}
               >
                 <option value="hybrid">{t("rag.modes.hybrid")}</option>
                 <option value="dense">{t("rag.modes.dense")}</option>
@@ -624,7 +469,7 @@ export default function PortfolioRagChat({ token, portfolioId }) {
               </select>
             </label>
 
-            <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", margin: 0, cursor: "pointer" }}>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", margin: 0, cursor: "pointer" }}>
               <input
                 type="checkbox"
                 checked={useMultiQuery}
@@ -634,7 +479,7 @@ export default function PortfolioRagChat({ token, portfolioId }) {
               {t("rag.multiQueryLabel")}
             </label>
 
-            <label style={{ display: "flex", alignItems: "center", gap: "0.35rem", margin: 0, cursor: "pointer" }}>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", margin: 0, cursor: "pointer" }}>
               <input
                 type="checkbox"
                 checked={useRerank}

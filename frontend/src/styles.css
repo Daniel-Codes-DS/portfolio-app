@@ -623,3 +623,494 @@ button.link-button {
   margin-top: 1.5rem;
 }
 
+/* =========================================
+   Institutional RAG Document Intelligence UI
+   ========================================= */
+
+.rag-panel {
+  padding: 1.5rem 1.75rem !important;
+  border-radius: 14px !important;
+}
+
+.rag-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.rag-header-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.rag-icon-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.rag-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.15rem;
+}
+
+.rag-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  font-size: 1.12rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+}
+
+.rag-subtitle {
+  margin: 0.2rem 0 0 !important;
+  font-size: 0.87rem;
+  color: var(--ink-soft) !important;
+  line-height: 1.45;
+}
+
+.rag-docs-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0 !important;
+  padding: 0.5rem 0.9rem !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--hairline) !important;
+  white-space: nowrap;
+}
+
+.rag-docs-toggle:hover {
+  border-color: var(--accent) !important;
+  opacity: 1 !important;
+}
+
+.rag-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.rag-docs-drawer {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.1rem;
+}
+
+.rag-upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .rag-upload-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rag-input,
+.rag-select {
+  height: 40px;
+  margin: 0 !important;
+  padding: 0 0.75rem !important;
+  font-family: var(--font-ui);
+  font-size: 0.88rem !important;
+  border-radius: 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  width: 100%;
+}
+
+.rag-input:focus,
+.rag-select:focus {
+  outline: none;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(31, 122, 108, 0.12);
+}
+
+.rag-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 40px;
+  padding: 0 1rem;
+  margin: 0 !important;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #ffffff !important;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.rag-upload-btn:hover {
+  background: #1e293b;
+}
+
+.rag-doc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.rag-doc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  font-size: 0.82rem;
+  color: #0f172a;
+}
+
+.rag-doc-ticker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.rag-doc-remove {
+  background: none !important;
+  border: none !important;
+  color: #94a3b8 !important;
+  padding: 0 0.15rem !important;
+  margin: 0 !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rag-doc-remove:hover {
+  color: var(--danger) !important;
+  opacity: 1 !important;
+}
+
+.rag-empty-docs {
+  margin: 0.7rem 0 0 !important;
+  font-size: 0.83rem;
+  color: #64748b !important;
+}
+
+.rag-thread {
+  min-height: 200px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 1.15rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.rag-empty-state {
+  margin: auto 0;
+  padding: 0.5rem 0;
+}
+
+.rag-empty-title {
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #64748b !important;
+  margin: 0 0 0.9rem !important;
+}
+
+.rag-starter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.65rem;
+}
+
+.rag-starter-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  text-align: start;
+  margin: 0 !important;
+  padding: 0.75rem 0.9rem !important;
+  border-radius: 9px !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #e2e8f0 !important;
+  font-size: 0.84rem !important;
+  font-weight: 500 !important;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rag-starter-card:hover:not(:disabled) {
+  border-color: var(--accent) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  opacity: 1 !important;
+}
+
+.rag-msg-user {
+  align-self: flex-start;
+  max-width: 82%;
+  padding: 0.72rem 1rem;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.rag-msg-assistant {
+  align-self: stretch;
+  padding: 1rem 1.15rem;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.rag-msg-body {
+  white-space: pre-wrap;
+  font-size: 0.93rem;
+  line-height: 1.68;
+}
+
+.rag-msg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.rag-sources-details {
+  margin-top: 0.65rem;
+  font-size: 0.83rem;
+}
+
+.rag-sources-summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rag-source-item {
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-inline-start: 3px solid var(--accent);
+}
+
+.rag-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rag-composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(31, 122, 108, 0.12);
+}
+
+.rag-textarea {
+  flex: 1;
+  margin: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  resize: none;
+  font-family: var(--font-ui);
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: #0f172a;
+  padding: 0.25rem 0.35rem;
+}
+
+.rag-send-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 !important;
+  height: 38px;
+  padding: 0 1.05rem !important;
+  border-radius: 8px !important;
+  background: var(--accent) !important;
+  color: #ffffff !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+}
+
+.rag-composer-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.rag-adv-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  color: #475569 !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+}
+
+.rag-adv-toggle:hover {
+  color: var(--accent) !important;
+}
+
+.rag-adv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+  align-items: center;
+  margin-top: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.82rem;
+  color: #334155;
+}
+
+/* Dark / Premium Dashboard Overrides for RAG Panel */
+.premium-dashboard .rag-icon-badge {
+  background: rgba(0, 240, 255, 0.14);
+  color: #00f0ff;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+}
+
+.premium-dashboard .rag-header {
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+.premium-dashboard .rag-subtitle,
+.premium-dashboard .rag-empty-docs,
+.premium-dashboard .rag-empty-title,
+.premium-dashboard .rag-composer-footer,
+.premium-dashboard .rag-msg-meta {
+  color: #94a3b8 !important;
+}
+
+.premium-dashboard .rag-docs-toggle {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #f0f6fc !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.premium-dashboard .rag-docs-drawer,
+.premium-dashboard .rag-thread,
+.premium-dashboard .rag-adv-bar {
+  background: rgba(13, 17, 23, 0.55);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+
+.premium-dashboard .rag-input,
+.premium-dashboard .rag-select,
+.premium-dashboard .rag-composer,
+.premium-dashboard .rag-starter-card,
+.premium-dashboard .rag-msg-assistant,
+.premium-dashboard .rag-doc-chip,
+.premium-dashboard .rag-source-item {
+  background: rgba(22, 27, 34, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f0f6fc !important;
+}
+
+.premium-dashboard .rag-textarea {
+  color: #f0f6fc;
+}
+
+.premium-dashboard .rag-upload-btn {
+  background: #1f7a6c;
+}
+
+.premium-dashboard .rag-msg-user {
+  background: #1f7a6c;
+  color: #ffffff;
+}
+
+.premium-dashboard .rag-sources-summary,
+.premium-dashboard .rag-adv-toggle {
+  color: #cbd5e1 !important;
+}
+
+.premium-dashboard .rag-doc-ticker {
+  background: rgba(0, 240, 255, 0.14);
+  color: #00f0ff;
+}
+
+
