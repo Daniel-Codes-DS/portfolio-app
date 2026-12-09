@@ -96,4 +96,9 @@ export const api = {
 
   ragQuery: (token, payload) =>
     request("/rag/query", { method: "POST", token, body: payload }),
+
+  runMlPredictions: (token, portfolioId) =>
+    request(`/ml/predict/${portfolioId}`, { method: "POST", token }),
+
+  getMlModelMetrics: (token) => request("/ml/metrics", { token }),
 };

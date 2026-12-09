@@ -369,11 +369,16 @@ portfolio-app/
   * `hybrid+rerank`: `Recall@5 = 0.9667`, `MRR@5 = 0.8428`, `NDCG@5 = 0.8737` *(ממצא: `ms-marco-MiniLM-L-6-v2` מאומן באנגלית בלבד ולכן בשאלות העברית ללא Multi-Query הוא מדורג מעט נמוך יותר מ-dense רב-לשוני)*
   * יצירה ו-Groundedness (`--generate 10` עם Multi-Query + Rerank): **`Mean Groundedness = 0.9000`**, **`Mean Answer Keyword Hit Rate = 0.9000`**.
 
-### שלב 2 — למידה עמוקה ב-PyTorch + ניתוח סנטימנט ב-FinBERT (שבועות 1–6)
-* **אימון ב-Colab GPU:** יצירה והרצה של `01_pytorch_lstm_autoencoder_multimodal.ipynb` (טנזורים, Backprop, Train/Val/Test, Early Stopping, השוואת `MLP` מול `1D-CNN` מול `LSTM`, אימון `Autoencoder` לא מפוקח, והיתוך `MultimodalRiskNet`), וייצוא המשקולות (`*.onnx` / `*.pt`).
-* **Backend ML:** מימוש `sentiment.py` (FinBERT על חדשות `yfinance`), `lstm_vol.py`, `autoencoder_anomaly.py`, `multimodal_risk.py` וראוטר `/ml`.
-* **Frontend:** שילוב `SentimentAndRiskPanel.jsx` ושדרוג `StrengthGauge` ב-[PortfolioDetail.jsx](file:///c:/העברית/מדע המידע/portfolio-app/frontend/src/pages/PortfolioDetail.jsx) כך שיציגו תחזית סיכון משוקללת, דגלי אנומליה וסנטימנט חדשות לכל מניה.
-* **תנאי סיום (DoD):** הרצה בלוקאל וב-Render בלי חריגה מ-512 MB RAM, ותיעוד מדדי Validation של כל המודלים.
+### שלב 2 — למידה עמוקה ב-PyTorch + ניתוח סנטימנט ב-FinBERT (שבועות 1–6) — הושלם ✅
+* **אימון ומחברת Colab:** נוצרה מחברת [01_pytorch_lstm_autoencoder_multimodal.ipynb](file:///c:/העברית/מדע המידע/portfolio-app/notebooks/01_pytorch_lstm_autoencoder_multimodal.ipynb) וסקריפט `backend/app/engine/ml/train_models.py`. אומנו והושוו 5 ארכיטקטורות על 12 נכסים (5 שנים, 14,100 חלונות, פיצול כרונולוגי 70/15/15 ללא דליפת מידע):
+  * `Persistence Baseline`: `Test RMSE = 0.1130`, `MAE = 0.0746`, `Directional Acc = 51.84%`
+  * `PyTorch MLP (BatchNorm + Dropout)`: `Test RMSE = 0.0938`, `MAE = 0.0621`, `Directional Acc = 65.82%`
+  * `PyTorch 1D-CNN`: `Test RMSE = 0.0938`, `MAE = 0.0646`, `Directional Acc = 65.16%`
+  * `PyTorch 2-Layer LSTM`: `Test RMSE = 0.0970` (**שיפור של +14.16% ב-RMSE מול Persistence**), `MAE = 0.0641`, `Directional Acc = 64.60%`
+  * `MarketAutoencoder` (לא מפוקח): `Test ROC-AUC = 0.7146`, סף אחוזון 95 (`p95`) = `0.1326`
+  * `MultimodalRiskNet` (LSTM + Autoencoder + FinBERT + Tabular + Sector `nn.Embedding`): `Test MAE = 0.266` (בסולם 0–100)
+* **Backend ML & NLP:** משקולות `.pt` + חבילת `numpy_inference.npz` קלת-משקל (פועלת ב-Render מתחת ל-512 MB RAM בלי `torch`), מנוע `ProsusAI/finbert` ב-`sentiment.py` (עם גיבוי Google News RSS ו-Gemini לענן), וראוטר `/ml` (`POST /ml/predict/{portfolio_id}`, `GET /ml/metrics`) + מיגרציה `database/migrations/002_ml_predictions.sql`.
+* **Frontend:** נוסף רכיב `SentimentAndRiskPanel.jsx` בתוך [PortfolioDetail.jsx](file:///c:/העברית/מדע המידע/portfolio-app/frontend/src/pages/PortfolioDetail.jsx) כולל 4 מדדי סיכום, טבלת אחזקות וטבלת בנצ'מרק אימות.
 
 ### שלב 3 — שדרוג עיבוד מסמכים (HITL + Visual Doc Parsing) וכוונון עדין ב-LoRA (שבועות 4, 6–8)
 * **צנרת מסמכים + HITL:** שדרוג [data_loader.py](file:///c:/העברית/מדע המידע/portfolio-app/backend/app/engine/data_loader.py) (PDF→Markdown, ניקוי רעש, Confidence Score לשורה) + endpoints `/upload/preview` ו-`/upload/confirm` + חלון `DocumentUploadHITLModal.jsx` לתיקון ואישור אנושי לפני שמירה ל-`holdings`.

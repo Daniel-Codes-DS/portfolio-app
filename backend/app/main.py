@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.config import validate_config
-from app.routers import portfolios, analysis, recommendations, rag
+from app.routers import portfolios, analysis, recommendations, rag, ml
 
 # תצורת logging בסיסית - כל שאר הקבצים (auth.py, routers) ישתמשו ב-
 # logging.getLogger(__name__) וירשו את התצורה הזו אוטומטית.
@@ -61,6 +61,7 @@ app.include_router(portfolios.router)
 app.include_router(analysis.router)
 app.include_router(recommendations.router)
 app.include_router(rag.router)
+app.include_router(ml.router)
 
 
 @app.on_event("startup")

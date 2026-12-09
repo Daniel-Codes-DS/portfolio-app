@@ -832,3 +832,35 @@ git log --all -p | findstr /i "SUPABASE_SERVICE_KEY GOOGLE_API_KEY SUPABASE_JWT_
 
 - End-to-end generation (`--generate 10`, Multi-Query + Rerank): **Mean Groundedness = 0.9000**, **Mean Answer Keyword Hit Rate = 0.9000**.
 - Findings documented: (1) Postgres `websearch_to_tsquery('simple', ...)` uses strict AND across all natural-language words without stopword removal (future improvement: OR-based / English+Hebrew stopword stripping); (2) `ms-marco-MiniLM-L-6-v2` is English-only, so Hebrew queries benefit from Multi-Query English expansion before cross-encoder scoring.
+
+
+---
+
+## Phase 2 — Deep Learning in PyTorch (MLP, 1D-CNN, LSTM, Autoencoder, Multimodal) & FinBERT Sentiment
+
+**Date:** 2026-12-09
+
+### What Was Built
+1. **Database Migration (`database/migrations/002_ml_predictions.sql`):**
+   - Created `ml_predictions` table with RLS policies for persisting per-ticker volatility forecasts, anomaly scores, FinBERT sentiment, and multimodal stability scores.
+2. **PyTorch Training & Colab Notebook (`backend/app/engine/ml/` + `notebooks/01_pytorch_lstm_autoencoder_multimodal.ipynb`):**
+   - `features.py`: Pure NumPy/Pandas 6-feature OHLCV engineering (`log_return`, `vol_5d`, `vol_20d`, `rsi_14`, `ma_ratio_20`, `drawdown_20d`) + sector index mapping.
+   - `architectures.py`: 5 PyTorch `nn.Module` architectures (`VolatilityMLP`, `VolatilityCNN1D`, `VolatilityLSTM`, `MarketAutoencoder`, `MultimodalRiskNet` with `nn.Embedding` for sector).
+   - `train_models.py`: Chronological 70/15/15 training on 12 tickers (5y, 14,100 windows) exporting `.pt` checkpoints, a pure-NumPy inference bundle (`weights/numpy_inference.npz` for Render 512MB RAM), and `weights/eval_metrics.json`.
+3. **Dual-Mode Inference & FinBERT (`inference.py`, `sentiment.py`, `routers/ml.py`):**
+   - Pure-NumPy exact forward pass for LSTM, Autoencoder, and MultimodalRiskNet (< 2 MB RAM).
+   - `ProsusAI/finbert` locally (`INFERENCE_MODE=local`) with automatic Gemini cloud fallback (`INFERENCE_MODE=cloud`), and `yfinance` → Google News RSS news fetching.
+   - New endpoints: `POST /ml/predict/{portfolio_id}` and `GET /ml/metrics`.
+4. **Frontend (`frontend/src/components/SentimentAndRiskPanel.jsx`):**
+   - Institutional fintech panel mounted in `PortfolioDetail.jsx` showing 4 KPI tiles, per-holding LSTM vol / Autoencoder anomaly / FinBERT sentiment / Multimodal score / top headline, and collapsible offline PyTorch benchmark table.
+
+### Offline Test Benchmark (12 Assets, 5Y, Chronological Split)
+| Model | Test RMSE | Test MAE | Directional Accuracy |
+| :--- | ---: | ---: | ---: |
+| Persistence Baseline | 0.1130 | 0.0746 | 51.84% |
+| PyTorch MLP (BatchNorm + Dropout) | 0.0938 | 0.0621 | 65.82% |
+| PyTorch 1D-CNN | 0.0938 | 0.0646 | 65.16% |
+| PyTorch 2-Layer LSTM | 0.0970 | 0.0641 | 64.60% |
+
+- `MarketAutoencoder` Test ROC-AUC: **0.7146** (`p95` threshold `0.1326`)
+- `MultimodalRiskNet` Test MAE (0–100): **0.266**

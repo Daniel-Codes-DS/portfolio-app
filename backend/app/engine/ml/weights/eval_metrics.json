@@ -1,0 +1,106 @@
+{
+  "trained_at": "2026-12-09T16:14:08Z",
+  "device": "cpu",
+  "training_seconds": 57.5,
+  "dataset": {
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "AAPL",
+      "MSFT",
+      "NVDA",
+      "AMZN",
+      "META",
+      "JPM",
+      "JNJ",
+      "XOM",
+      "BND",
+      "GLD"
+    ],
+    "train_windows": 9864,
+    "val_windows": 2112,
+    "test_windows": 2124,
+    "seq_len": 30,
+    "horizon_days": 30
+  },
+  "volatility_benchmark": {
+    "persistence_baseline": {
+      "rmse": 0.113,
+      "mae": 0.0746,
+      "directional_accuracy": 0.5184
+    },
+    "mlp": {
+      "rmse": 0.0938,
+      "mae": 0.0621,
+      "directional_accuracy": 0.6582
+    },
+    "cnn_1d": {
+      "rmse": 0.0938,
+      "mae": 0.0646,
+      "directional_accuracy": 0.6516
+    },
+    "lstm": {
+      "rmse": 0.097,
+      "mae": 0.0641,
+      "directional_accuracy": 0.646
+    },
+    "lstm_vs_persistence_rmse_gain_pct": 14.16
+  },
+  "autoencoder": {
+    "test_roc_auc": 0.7146,
+    "p95_threshold": 0.1326
+  },
+  "multimodal_risk_net": {
+    "test_mae_0_to_100": 0.266
+  },
+  "lstm_loss_history": {
+    "train_loss": [
+      0.17017,
+      0.04914,
+      0.04518,
+      0.04299,
+      0.04115,
+      0.04071,
+      0.03985,
+      0.03973,
+      0.03823,
+      0.03761,
+      0.03678,
+      0.03643,
+      0.03539,
+      0.0348,
+      0.03382,
+      0.03363,
+      0.03325,
+      0.03348,
+      0.03246,
+      0.03202,
+      0.03169,
+      0.03142
+    ],
+    "val_loss": [
+      0.05396,
+      0.04338,
+      0.04413,
+      0.04119,
+      0.04271,
+      0.04307,
+      0.03953,
+      0.03937,
+      0.04037,
+      0.04067,
+      0.03981,
+      0.04092,
+      0.03934,
+      0.03923,
+      0.03876,
+      0.03858,
+      0.03961,
+      0.03886,
+      0.03903,
+      0.03945,
+      0.03871,
+      0.03929
+    ]
+  }
+}

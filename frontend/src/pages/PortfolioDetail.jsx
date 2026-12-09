@@ -9,6 +9,7 @@ import TimeframeReturnChart from "../components/TimeframeReturnChart";
 import PortfolioTreemap from "../components/PortfolioTreemap";
 import RebalancingSimulator from "../components/RebalancingSimulator";
 import PortfolioRagChat from "../components/PortfolioRagChat";
+import SentimentAndRiskPanel from "../components/SentimentAndRiskPanel";
 
 export default function PortfolioDetail({ token, portfolioId, onBack }) {
   const { t, locale } = useLang();
@@ -114,6 +115,9 @@ export default function PortfolioDetail({ token, portfolioId, onBack }) {
 
       {/* Ask the Portfolio (Hybrid RAG) */}
       <PortfolioRagChat token={token} portfolioId={portfolioId} />
+
+      {/* Deep Learning (PyTorch) & FinBERT Sentiment */}
+      <SentimentAndRiskPanel token={token} portfolioId={portfolioId} holdingsCount={holdingsCount} />
 
       {/* Analysis Section */}
       <DisclaimerBanner />
