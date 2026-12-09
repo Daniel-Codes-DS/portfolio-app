@@ -42,3 +42,12 @@ class AnalysisResponse(BaseModel):
     annual_vol: Optional[float] = None
     sharpe_ratio: Optional[float] = None
     pdf_storage_path: Optional[str] = None
+
+
+class RagQuery(BaseModel):
+    question: str
+    portfolio_id: Optional[str] = None
+    top_k: int = 5
+    mode: Literal["hybrid", "dense", "lexical"] = "hybrid"
+    use_multi_query: bool = True
+    use_rerank: bool = True

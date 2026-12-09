@@ -70,4 +70,30 @@ export const api = {
     request(`/portfolios/${portfolioId}/analysis/${analysisId}`, { token }),
   getPdfUrl:   (token, portfolioId, analysisId) =>
     request(`/portfolios/${portfolioId}/analysis/${analysisId}/pdf-url`, { token }),
+
+  listRagDocuments: (token, portfolioId) => {
+    const qs = portfolioId ? `?portfolio_id=${encodeURIComponent(portfolioId)}` : "";
+    return request(`/rag/documents${qs}`, { token });
+  },
+
+  uploadRagDocument: (token, file, { portfolioId, ticker, docType = "research", title } = {}) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    if (portfolioId) formData.append("portfolio_id", portfolioId);
+    if (ticker) formData.append("ticker", ticker);
+    if (docType) formData.append("doc_type", docType);
+    if (title) formData.append("title", title);
+    return request("/rag/documents", {
+      method: "POST",
+      token,
+      body: formData,
+      isFormData: true,
+    });
+  },
+
+  deleteRagDocument: (token, documentId) =>
+    request(`/rag/documents/${documentId}`, { method: "DELETE", token }),
+
+  ragQuery: (token, payload) =>
+    request("/rag/query", { method: "POST", token, body: payload }),
 };

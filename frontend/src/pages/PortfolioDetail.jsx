@@ -8,6 +8,7 @@ import AssetProgressBars from "../components/AssetProgressBars";
 import TimeframeReturnChart from "../components/TimeframeReturnChart";
 import PortfolioTreemap from "../components/PortfolioTreemap";
 import RebalancingSimulator from "../components/RebalancingSimulator";
+import PortfolioRagChat from "../components/PortfolioRagChat";
 
 export default function PortfolioDetail({ token, portfolioId, onBack }) {
   const { t, locale } = useLang();
@@ -110,6 +111,9 @@ export default function PortfolioDetail({ token, portfolioId, onBack }) {
           />
         </label>
       </section>
+
+      {/* Ask the Portfolio (Hybrid RAG) */}
+      <PortfolioRagChat token={token} portfolioId={portfolioId} />
 
       {/* Analysis Section */}
       <DisclaimerBanner />

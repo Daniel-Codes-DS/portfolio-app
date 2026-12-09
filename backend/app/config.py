@@ -16,6 +16,17 @@ GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
 PRIMARY_MODEL = os.environ.get("PRIMARY_MODEL", "gemini/gemini-3.1-flash-lite")
 FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL", "gemini/gemini-3.5-flash")
 
+INFERENCE_MODE = os.environ.get("INFERENCE_MODE", "cloud").strip().lower()
+EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "gemini-embedding-001")
+EMBEDDING_DIM = int(os.environ.get("EMBEDDING_DIM", "768"))
+RERANKER_MODE = os.environ.get("RERANKER_MODE", "auto").strip().lower()
+CROSS_ENCODER_MODEL = os.environ.get("CROSS_ENCODER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2")
+
+
+def genai_model_name(model_name: str) -> str:
+    """Strip litellm provider prefix (e.g. 'gemini/') for direct google-genai calls."""
+    return model_name.split("/", 1)[1] if model_name.startswith("gemini/") else model_name
+
 LOOKBACK_PERIOD = os.environ.get("LOOKBACK_PERIOD", "2y")
 
 FEE_CONFIG = {

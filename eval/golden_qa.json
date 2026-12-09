@@ -1,0 +1,242 @@
+[
+  {
+    "id": "voo_1",
+    "question": "What is VOO's annual expense ratio and how much does a $10,000 investment cost per year?",
+    "language": "en",
+    "expected_doc": "voo_factsheet.md",
+    "evidence": "annual expense ratio of 0.03%",
+    "answer_keywords": ["0.03%", "3.00"]
+  },
+  {
+    "id": "voo_2",
+    "question": "How many equity positions and GICS sectors does VOO hold?",
+    "language": "en",
+    "expected_doc": "voo_factsheet.md",
+    "evidence": "VOO holds 504 equity positions across 11 Global Industry Classification Standard (GICS) sectors",
+    "answer_keywords": ["504", "11"]
+  },
+  {
+    "id": "voo_3",
+    "question": "What is VOO's annual portfolio turnover rate?",
+    "language": "en",
+    "expected_doc": "voo_factsheet.md",
+    "evidence": "portfolio turnover remains low at 2.3% annually",
+    "answer_keywords": ["2.3%"]
+  },
+  {
+    "id": "voo_4",
+    "question": "What is Apple's weight inside VOO among the top holdings?",
+    "language": "en",
+    "expected_doc": "voo_factsheet.md",
+    "evidence": "Apple Inc. (AAPL): 7.12% weight",
+    "answer_keywords": ["7.12%"]
+  },
+  {
+    "id": "voo_5",
+    "question": "What percentage of total net assets do VOO's top ten holdings represent?",
+    "language": "en",
+    "expected_doc": "voo_factsheet.md",
+    "evidence": "the top ten holdings account for 34.7% of total net assets",
+    "answer_keywords": ["34.7%"]
+  },
+  {
+    "id": "voo_6",
+    "question": "What is VOO's Information Technology sector allocation?",
+    "language": "en",
+    "expected_doc": "voo_factsheet.md",
+    "evidence": "Information Technology: 31.4%",
+    "answer_keywords": ["31.4%"]
+  },
+  {
+    "id": "voo_7",
+    "question": "What was VOO's 10-year annualized total return compared to the S&P 500 Index?",
+    "language": "en",
+    "expected_doc": "voo_factsheet.md",
+    "evidence": "annualized total return of 12.84% before taxes, closely matching the S&P 500 Index return of 12.88%",
+    "answer_keywords": ["12.84%", "12.88%"]
+  },
+  {
+    "id": "voo_8",
+    "question": "מה הייתה הירידה המקסימלית (Maximum drawdown) של VOO במחזור ההידוק של 2022?",
+    "language": "he",
+    "expected_doc": "voo_factsheet.md",
+    "evidence": "Maximum drawdown during the 2022 monetary tightening cycle reached negative 23.9%",
+    "answer_keywords": ["23.9%"]
+  },
+  {
+    "id": "aapl_1",
+    "question": "What were Apple's total net sales and year-over-year growth in fiscal year 2025?",
+    "language": "en",
+    "expected_doc": "aapl_10k_risk_factors.md",
+    "evidence": "total net sales reached $391.0 billion, reflecting a 2.1% year-over-year increase",
+    "answer_keywords": ["391.0", "2.1%"]
+  },
+  {
+    "id": "aapl_2",
+    "question": "כמה הכנסות ייצרה אפל בסין רבתי (Greater China) ומה חלקן מסך ההכנסות?",
+    "language": "he",
+    "expected_doc": "aapl_10k_risk_factors.md",
+    "evidence": "Greater China generated $66.9 billion (17.1%)",
+    "answer_keywords": ["66.9", "17.1%"]
+  },
+  {
+    "id": "aapl_3",
+    "question": "How does Apple's Services gross margin compare to its Products gross margin?",
+    "language": "en",
+    "expected_doc": "aapl_10k_risk_factors.md",
+    "evidence": "Services gross margin stood at 73.9%, substantially higher than Products gross margin of 37.2%",
+    "answer_keywords": ["73.9%", "37.2%"]
+  },
+  {
+    "id": "aapl_4",
+    "question": "What share of global iPhone output has Apple expanded assembly capacity to in India?",
+    "language": "en",
+    "expected_doc": "aapl_10k_risk_factors.md",
+    "evidence": "expanded assembly capacity in India to roughly 14% of global iPhone output",
+    "answer_keywords": ["14%"]
+  },
+  {
+    "id": "aapl_5",
+    "question": "Which single foundry partner does Apple rely on for advanced Apple Silicon fabrication?",
+    "language": "en",
+    "expected_doc": "aapl_10k_risk_factors.md",
+    "evidence": "relies heavily on a single foundry partner in Taiwan (TSMC)",
+    "answer_keywords": ["TSMC"]
+  },
+  {
+    "id": "aapl_6",
+    "question": "What maximum financial penalties can be imposed on Apple under the EU Digital Markets Act?",
+    "language": "en",
+    "expected_doc": "aapl_10k_risk_factors.md",
+    "evidence": "penalties under the DMA can reach up to 10% of worldwide annual turnover (or 20% for repeated infringements)",
+    "answer_keywords": ["10%", "20%"]
+  },
+  {
+    "id": "aapl_7",
+    "question": "How much annual licensing revenue could be at risk from default search engine litigation?",
+    "language": "en",
+    "expected_doc": "aapl_10k_risk_factors.md",
+    "evidence": "jeopardize over $18 billion in annual licensing revenue within Services",
+    "answer_keywords": ["18"]
+  },
+  {
+    "id": "aapl_8",
+    "question": "מהו מצב המזומן נטו (Net Cash) של אפל בסוף שנת הכספים?",
+    "language": "he",
+    "expected_doc": "aapl_10k_risk_factors.md",
+    "evidence": "yielding a net cash position of $50.0 billion",
+    "answer_keywords": ["50.0"]
+  },
+  {
+    "id": "msft_1",
+    "question": "מה היו ההכנסות המאוחדות והצמיחה השנתית של מיקרוסופט בשנת הכספים 2025?",
+    "language": "he",
+    "expected_doc": "msft_10k_segments.md",
+    "evidence": "consolidated revenue of $245.1 billion, up 15.7%",
+    "answer_keywords": ["245.1", "15.7%"]
+  },
+  {
+    "id": "msft_2",
+    "question": "How many percentage points did AI services contribute to Azure's 29.8% growth rate?",
+    "language": "en",
+    "expected_doc": "msft_10k_segments.md",
+    "evidence": "contributed 8 percentage points of Azure's 29.8% growth rate",
+    "answer_keywords": ["8", "29.8%"]
+  },
+  {
+    "id": "msft_3",
+    "question": "What was Microsoft's Intelligent Cloud segment revenue and share of consolidated revenue?",
+    "language": "en",
+    "expected_doc": "msft_10k_segments.md",
+    "evidence": "delivering $105.4 billion in revenue (43.0% of consolidated revenue)",
+    "answer_keywords": ["105.4", "43.0%"]
+  },
+  {
+    "id": "msft_4",
+    "question": "What were LinkedIn's revenue and growth rate in FY2025?",
+    "language": "en",
+    "expected_doc": "msft_10k_segments.md",
+    "evidence": "Revenue rose 9.4% to $16.4 billion",
+    "answer_keywords": ["9.4%", "16.4"]
+  },
+  {
+    "id": "msft_5",
+    "question": "How much did Gaming revenue grow in Microsoft's More Personal Computing segment?",
+    "language": "en",
+    "expected_doc": "msft_10k_segments.md",
+    "evidence": "Gaming revenue surged 39.2% to $21.5 billion",
+    "answer_keywords": ["39.2%", "21.5"]
+  },
+  {
+    "id": "msft_6",
+    "question": "What were Microsoft's capital expenditures in fiscal 2025?",
+    "language": "en",
+    "expected_doc": "msft_10k_segments.md",
+    "evidence": "capital expenditures (including assets acquired under finance leases) jumped to $55.7 billion",
+    "answer_keywords": ["55.7"]
+  },
+  {
+    "id": "msft_7",
+    "question": "מה היה היקף התחייבויות הביצוע הנותרות (RPO) המסחריות של מיקרוסופט?",
+    "language": "he",
+    "expected_doc": "msft_10k_segments.md",
+    "evidence": "Commercial Remaining Performance Obligations (RPO) reached $269.0 billion",
+    "answer_keywords": ["269.0"]
+  },
+  {
+    "id": "msft_8",
+    "question": "מהו המחיר החודשי של תוסף Microsoft 365 Copilot למשתמש?",
+    "language": "he",
+    "expected_doc": "msft_10k_segments.md",
+    "evidence": "Microsoft 365 Copilot add-ons priced at $30 per user per month",
+    "answer_keywords": ["30"]
+  },
+  {
+    "id": "bnd_1",
+    "question": "Which fixed-income benchmark index does BND track?",
+    "language": "en",
+    "expected_doc": "bond_etf_bnd_factsheet.md",
+    "evidence": "track the performance of the Bloomberg U.S. Aggregate Float Adjusted Index",
+    "answer_keywords": ["Bloomberg", "Aggregate"]
+  },
+  {
+    "id": "bnd_2",
+    "question": "What is BND's average effective duration in years?",
+    "language": "en",
+    "expected_doc": "bond_etf_bnd_factsheet.md",
+    "evidence": "Average Effective Duration:** 6.1 years",
+    "answer_keywords": ["6.1"]
+  },
+  {
+    "id": "bnd_3",
+    "question": "What is the SEC 30-day yield for the Vanguard Total Bond Market ETF?",
+    "language": "en",
+    "expected_doc": "bond_etf_bnd_factsheet.md",
+    "evidence": "SEC 30-Day Yield:** 4.48%",
+    "answer_keywords": ["4.48%"]
+  },
+  {
+    "id": "bnd_4",
+    "question": "What percentage of BND is allocated to BBB-rated corporate bonds?",
+    "language": "en",
+    "expected_doc": "bond_etf_bnd_factsheet.md",
+    "evidence": "BBB Credit Rating (lowest investment-grade tier): 16.3%",
+    "answer_keywords": ["16.3%"]
+  },
+  {
+    "id": "bnd_5",
+    "question": "מה הייתה התשואה הכוללת של BND במהלך זעזוע האינפלציה ב-2022 מול מדד S&P 500?",
+    "language": "he",
+    "expected_doc": "bond_etf_bnd_factsheet.md",
+    "evidence": "BND suffered a negative 13.1% total return simultaneously with a negative 18.2% S&P 500 decline",
+    "answer_keywords": ["13.1%", "18.2%"]
+  },
+  {
+    "id": "bnd_6",
+    "question": "איזה אחוז מ-BND מושקע באג\"ח מגובות משכנתאות ממשלתיות (MBS)?",
+    "language": "he",
+    "expected_doc": "bond_etf_bnd_factsheet.md",
+    "evidence": "Government Mortgage-Backed Securities (GNMA, FNMA, FHLMC): 20.5%",
+    "answer_keywords": ["20.5%"]
+  }
+]

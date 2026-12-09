@@ -18,3 +18,4 @@ python-bidi
 redis
 sentry-sdk
 tenacity
+pymupdf

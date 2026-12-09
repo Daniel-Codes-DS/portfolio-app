@@ -1,0 +1,117 @@
+{
+  "num_queries": 30,
+  "reranker_mode": "cross_encoder",
+  "retrieval": {
+    "dense": {
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.9122,
+      "ndcg_at_5": 0.9339
+    },
+    "lexical": {
+      "recall_at_5": 0.0,
+      "mrr_at_5": 0.0,
+      "ndcg_at_5": 0.0
+    },
+    "hybrid": {
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.9122,
+      "ndcg_at_5": 0.9339
+    },
+    "hybrid+rerank": {
+      "recall_at_5": 0.9667,
+      "mrr_at_5": 0.8428,
+      "ndcg_at_5": 0.8737
+    }
+  },
+  "generation": {
+    "num_evaluated": 10,
+    "mean_groundedness": 0.9,
+    "mean_keyword_hit_rate": 0.9,
+    "details": [
+      {
+        "id": "voo_1",
+        "language": "en",
+        "groundedness": 1.0,
+        "keyword_hit_rate": 1.0,
+        "warnings": [],
+        "latency_ms": 9287
+      },
+      {
+        "id": "voo_2",
+        "language": "en",
+        "groundedness": 1.0,
+        "keyword_hit_rate": 1.0,
+        "warnings": [],
+        "latency_ms": 12465
+      },
+      {
+        "id": "voo_3",
+        "language": "en",
+        "groundedness": 0.5,
+        "keyword_hit_rate": 1.0,
+        "warnings": [
+          "התשובה אינה כוללת ציטוטי מקור [n]"
+        ],
+        "latency_ms": 10600
+      },
+      {
+        "id": "voo_4",
+        "language": "en",
+        "groundedness": 0.5,
+        "keyword_hit_rate": 0.0,
+        "warnings": [
+          "התשובה אינה כוללת ציטוטי מקור [n]"
+        ],
+        "latency_ms": 11941
+      },
+      {
+        "id": "voo_5",
+        "language": "en",
+        "groundedness": 1.0,
+        "keyword_hit_rate": 1.0,
+        "warnings": [],
+        "latency_ms": 9837
+      },
+      {
+        "id": "voo_6",
+        "language": "en",
+        "groundedness": 1.0,
+        "keyword_hit_rate": 1.0,
+        "warnings": [],
+        "latency_ms": 5734
+      },
+      {
+        "id": "voo_7",
+        "language": "en",
+        "groundedness": 1.0,
+        "keyword_hit_rate": 1.0,
+        "warnings": [],
+        "latency_ms": 8447
+      },
+      {
+        "id": "voo_8",
+        "language": "he",
+        "groundedness": 1.0,
+        "keyword_hit_rate": 1.0,
+        "warnings": [],
+        "latency_ms": 11736
+      },
+      {
+        "id": "aapl_1",
+        "language": "en",
+        "groundedness": 1.0,
+        "keyword_hit_rate": 1.0,
+        "warnings": [],
+        "latency_ms": 12195
+      },
+      {
+        "id": "aapl_2",
+        "language": "he",
+        "groundedness": 1.0,
+        "keyword_hit_rate": 1.0,
+        "warnings": [],
+        "latency_ms": 8423
+      }
+    ]
+  }
+}

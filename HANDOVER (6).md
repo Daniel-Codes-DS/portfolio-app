@@ -794,3 +794,41 @@ git log --all -p | findstr /i "SUPABASE_SERVICE_KEY GOOGLE_API_KEY SUPABASE_JWT_
  * * W h y : * *  
  T o   e l e v a t e   t h e   p r o d u c t   f r o m   a   b a s i c   p r o t o t y p e   t o   a n   u l t r a - p r e m i u m ,   " W O W " - f a c t o r   f i n t e c h   d a s h b o a r d   ( B l o o m b e r g   T e r m i n a l   /   W y n   E n t e r p r i s e   t i e r )   t h a t   b u i l d s   i n s t a n t   t r u s t ,   w h i l e   f i x i n g   e d g e - c a s e   c r a s h e s   w h e n   u s e r s   t r y   t o   a n a l y z e   i n d i c e s   o r   E T F s .  
  
+
+
+---
+
+## Phase 1 — Hybrid RAG, Reranking, Cited Q&A & Evaluation Suite (Course Final Project)
+
+**Date:** 2026-12-09
+
+### What Was Built
+1. **Database Migration (`database/migrations/001_rag_hybrid_search.sql`):**
+   - Enabled `pgvector`, created `financial_documents` and `document_chunks` (`vector(768)` + generated `fts tsvector` using `'simple'` config, GIN + HNSW indexes, RLS policies) and SQL RPC `hybrid_search_chunks` supporting `hybrid`, `dense`, and `lexical` modes with Reciprocal Rank Fusion (RRF).
+2. **Backend RAG Engine (`backend/app/engine/rag/`):**
+   - `chunking.py`: Recursive section-aware chunking (`chunk_size=900`, `overlap=150`, tracking headings and page numbers).
+   - `embeddings.py`: Gemini `gemini-embedding-001` (768-dim, L2-normalized, `tenacity` retry).
+   - `ingestion.py`: PDF (PyMuPDF / pypdf fallback) + TXT/MD extraction, 10 MB / 400 chunk guards, batch embedding & storage, user-scoped listing/deletion.
+   - `hybrid_search.py`: Supabase RPC wrapper strictly filtered by `user_id`.
+   - `reranker.py`: Dual-mode reranker (`cross-encoder/ms-marco-MiniLM-L-6-v2` locally when `INFERENCE_MODE=local`, Gemini LLM scoring fallback in cloud/Render 512 MB RAM) + extractive contextual `compress()`.
+   - `pipeline.py`: Multi-Query expansion (cross-lingual Hebrew→English), RRF fusion, reranking, contextual compression, strict inline citations `[n]`, and programmatic groundedness / numeric fact-checking.
+3. **API Router (`backend/app/routers/rag.py`, registered in `backend/app/main.py`):**
+   - `POST /rag/documents`, `GET /rag/documents`, `DELETE /rag/documents/{document_id}`, `POST /rag/query` (rate-limited, ownership-verified).
+4. **Environment Variables (`backend/app/config.py`):**
+   - `INFERENCE_MODE` (`cloud` default for Render; `local` in `backend/.env`), `EMBEDDING_MODEL`, `EMBEDDING_DIM=768`, `RERANKER_MODE=auto`, `CROSS_ENCODER_MODEL`.
+   - Added `pymupdf` to `backend/requirements.txt` and created `backend/requirements-local.txt` with `sentence-transformers`.
+5. **Frontend (`frontend/src/components/PortfolioRagChat.jsx`):**
+   - Mounted inside `PortfolioDetail.jsx` between Holdings and Disclaimer/Analysis, with full Hebrew/English i18n (`he.js`, `en.js`), document upload/delete, mode/Multi-Query/Reranking toggles, groundedness badge, warnings, and collapsible cited sources.
+6. **Evaluation Suite (`eval/`):**
+   - 4 synthetic educational corpus files (`eval/corpus/`), 30 bilingual golden QA items (`eval/golden_qa.json`), and `eval/run_rag_eval.py`.
+
+### Evaluation Results (`eval/results/rag_eval_report.md`, 30 queries, `reranker=cross_encoder`)
+| Mode | Recall@5 | MRR@5 | NDCG@5 |
+| :--- | ---: | ---: | ---: |
+| `dense` | 1.0000 | 0.9122 | 0.9339 |
+| `lexical` | 0.0000 | 0.0000 | 0.0000 |
+| `hybrid` | 1.0000 | 0.9122 | 0.9339 |
+| `hybrid+rerank` | 0.9667 | 0.8428 | 0.8737 |
+
+- End-to-end generation (`--generate 10`, Multi-Query + Rerank): **Mean Groundedness = 0.9000**, **Mean Answer Keyword Hit Rate = 0.9000**.
+- Findings documented: (1) Postgres `websearch_to_tsquery('simple', ...)` uses strict AND across all natural-language words without stopword removal (future improvement: OR-based / English+Hebrew stopword stripping); (2) `ms-marco-MiniLM-L-6-v2` is English-only, so Hebrew queries benefit from Multi-Query English expansion before cross-encoder scoring.
