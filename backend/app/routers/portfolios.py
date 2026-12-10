@@ -4,7 +4,7 @@ import math
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from app.auth import get_current_user
 from app.db import get_supabase
-from app.models import PortfolioCreate, PortfolioUpdate
+from app.models import HoldingIn, PortfolioCreate, PortfolioUpdate
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/portfolios", tags=["portfolios"])
@@ -174,3 +174,75 @@ async def upload_portfolio_file(portfolio_id: str, file: UploadFile = File(...),
             "unresolved_tickers": ticker_check.get("unresolved_tickers", []),
         },
     }
+
+
+@router.post("/{portfolio_id}/upload/preview")
+async def preview_portfolio_upload(
+    portfolio_id: str,
+    file: UploadFile = File(...),
+    user=Depends(get_current_user),
+):
+    """HITL step 1: parse uploaded file and return editable rows with confidence scores without saving."""
+    from app.engine.data_loader import preview_portfolio_file
+
+    supabase = get_supabase()
+    _get_owned_portfolio(supabase, portfolio_id, user["id"])
+
+    content = await file.read()
+    if len(content) > MAX_UPLOAD_SIZE_BYTES:
+        raise HTTPException(
+            400,
+            f"File too large ({len(content) / (1024*1024):.1f} MB) – "
+            f"maximum allowed size is {MAX_UPLOAD_SIZE_BYTES // (1024*1024)} MB",
+        )
+
+    try:
+        preview = preview_portfolio_file(file.filename or "upload.csv", content)
+    except Exception as e:
+        logger.warning("HITL preview failed for '%s': %s", file.filename, e)
+        raise HTTPException(400, f"Failed to parse uploaded file: {e}")
+
+    if len(preview["rows"]) > MAX_UPLOAD_ROWS:
+        raise HTTPException(400, f"File exceeds maximum allowed rows ({MAX_UPLOAD_ROWS})")
+
+    return preview
+
+
+@router.post("/{portfolio_id}/upload/confirm")
+def confirm_portfolio_upload(
+    portfolio_id: str,
+    holdings: list[HoldingIn],
+    user=Depends(get_current_user),
+):
+    """HITL step 2: save human-reviewed and approved holdings rows to the portfolio."""
+    supabase = get_supabase()
+    _get_owned_portfolio(supabase, portfolio_id, user["id"])
+
+    if len(holdings) > MAX_UPLOAD_ROWS:
+        raise HTTPException(400, f"Too many holdings rows (max {MAX_UPLOAD_ROWS})")
+
+    cleaned_rows = []
+    for h in holdings:
+        sym = h.ticker.strip().upper()
+        if not sym or h.quantity <= 0:
+            continue
+        cleaned_rows.append(
+            {
+                "portfolio_id": portfolio_id,
+                "ticker": sym,
+                "quantity": float(h.quantity),
+                "avg_price": float(h.avg_price),
+                "asset_type": h.asset_type,
+                "value_override": h.value_override,
+                "annual_return_override": h.annual_return_override,
+                "annual_vol_override": h.annual_vol_override,
+            }
+        )
+
+    if not cleaned_rows:
+        raise HTTPException(400, "No valid holdings rows to save")
+
+    supabase.table("holdings").delete().eq("portfolio_id", portfolio_id).execute()
+    supabase.table("holdings").insert(cleaned_rows).execute()
+    logger.info("HITL confirmed %d holdings for portfolio %s", len(cleaned_rows), portfolio_id)
+    return {"status": "confirmed", "holdings_count": len(cleaned_rows)}

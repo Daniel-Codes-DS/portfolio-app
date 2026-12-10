@@ -10,6 +10,7 @@ import PortfolioTreemap from "../components/PortfolioTreemap";
 import RebalancingSimulator from "../components/RebalancingSimulator";
 import PortfolioRagChat from "../components/PortfolioRagChat";
 import SentimentAndRiskPanel from "../components/SentimentAndRiskPanel";
+import DocumentUploadHITLModal from "../components/DocumentUploadHITLModal";
 
 export default function PortfolioDetail({ token, portfolioId, onBack }) {
   const { t, locale } = useLang();
@@ -18,6 +19,8 @@ export default function PortfolioDetail({ token, portfolioId, onBack }) {
   const [analysisResult, setAnalysisResult]   = useState(null);
   const [loading, setLoading]               = useState(true);
   const [uploading, setUploading]           = useState(false);
+  const [hitlPreview, setHitlPreview]       = useState(null);
+  const [hitlSaving, setHitlSaving]         = useState(false);
   const [analyzing, setAnalyzing]           = useState(false);
   const [error, setError]                   = useState("");
 
@@ -39,9 +42,22 @@ export default function PortfolioDetail({ token, portfolioId, onBack }) {
     const file = e.target.files[0];
     if (!file) return;
     setUploading(true); setError("");
-    try { await api.uploadFile(token, portfolioId, file); await load(); }
+    try {
+      const preview = await api.previewUploadFile(token, portfolioId, file);
+      setHitlPreview(preview);
+    }
     catch (e) { setError(e.message); }
     finally { setUploading(false); e.target.value = ""; }
+  }
+
+  async function handleConfirmHitl(approvedHoldings) {
+    setHitlSaving(true); setError("");
+    try {
+      await api.confirmUploadHoldings(token, portfolioId, approvedHoldings);
+      setHitlPreview(null);
+      await load();
+    } catch (e) { setError(e.message); }
+    finally { setHitlSaving(false); }
   }
 
   async function handleRunAnalysis() {
@@ -112,6 +128,15 @@ export default function PortfolioDetail({ token, portfolioId, onBack }) {
           />
         </label>
       </section>
+
+      {hitlPreview && (
+        <DocumentUploadHITLModal
+          preview={hitlPreview}
+          onConfirm={handleConfirmHitl}
+          onCancel={() => setHitlPreview(null)}
+          saving={hitlSaving}
+        />
+      )}
 
       {/* Ask the Portfolio (Hybrid RAG) */}
       <PortfolioRagChat token={token} portfolioId={portfolioId} />

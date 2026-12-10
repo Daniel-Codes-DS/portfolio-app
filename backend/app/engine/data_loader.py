@@ -361,3 +361,110 @@ def holdings_records_to_df(holdings_records):
         raise ValueError("לא נמצאו אחזקות בתיק")
     df, _diagnostics = _process_dataframe(df)
     return df
+
+
+def extract_pdf_markdown(content_bytes: bytes, max_chars: int = 2500) -> str:
+    """Convert PDF bytes to clean Markdown preview (text + detected tables) for HITL inspection."""
+    parts = []
+    try:
+        import pdfplumber
+
+        with pdfplumber.open(io.BytesIO(content_bytes)) as pdf:
+            for idx, page in enumerate(pdf.pages[:5], start=1):
+                parts.append(f"### Page {idx}")
+                tables = page.extract_tables() or []
+                for tbl in tables:
+                    cleaned_rows = [[str(cell or "").replace("\n", " ").strip() for cell in row] for row in tbl if row]
+                    if len(cleaned_rows) >= 2:
+                        header = cleaned_rows[0]
+                        parts.append("| " + " | ".join(header) + " |")
+                        parts.append("| " + " | ".join(["---"] * len(header)) + " |")
+                        for r in cleaned_rows[1:25]:
+                            padded = (r + [""] * len(header))[: len(header)]
+                            parts.append("| " + " | ".join(padded) + " |")
+                txt = (page.extract_text() or "").strip()
+                if txt and not tables:
+                    parts.append(txt[:900])
+    except Exception:
+        try:
+            import fitz
+
+            with fitz.open(stream=content_bytes, filetype="pdf") as doc:
+                for idx, page in enumerate(doc[:5], start=1):
+                    parts.append(f"### Page {idx}\n{(page.get_text('text') or '').strip()[:900]}")
+        except Exception:
+            return ""
+    return "\n\n".join(parts)[:max_chars]
+
+
+def preview_portfolio_file(filename: str, content_bytes: bytes) -> dict:
+    """
+    Human-in-the-Loop (HITL) preview extraction: parses file without saving to DB,
+    computes per-row confidence scores, and returns editable rows + Markdown preview.
+    """
+    ext = filename.lower().rsplit(".", 1)[-1] if "." in filename else ""
+    is_unstructured = ext in ("pdf", "png", "jpg", "jpeg")
+    df, diagnostics = load_portfolio_file(filename, content_bytes)
+
+    ticker_check = diagnostics.get("ticker_check", {})
+    unresolved_set = set(ticker_check.get("unresolved_tickers") or [])
+
+    def _clean(v):
+        if v is None or (isinstance(v, float) and np.isnan(v)):
+            return None
+        if hasattr(v, "item"):
+            return v.item()
+        return v
+
+    preview_rows = []
+    for raw in df.to_dict(orient="records"):
+        row = {k: _clean(v) for k, v in raw.items()}
+        ticker = str(row.get("ticker") or "").strip().upper()
+        qty = row.get("quantity")
+        price = row.get("avg_price")
+
+        score = 0.98 if not is_unstructured else 0.88
+        notes = []
+        if ticker in unresolved_set:
+            score -= 0.35
+            notes.append("Unresolved ticker in Yahoo Finance")
+        if qty is None or float(qty) <= 0:
+            score -= 0.30
+            notes.append("Check quantity")
+        if price is None or float(price) <= 0:
+            score -= 0.25
+            notes.append("Check average price")
+        if len(ticker) > 10 or " " in ticker:
+            score -= 0.15
+            notes.append("Non-standard ticker format")
+
+        confidence = round(max(0.1, min(1.0, score)), 2)
+        preview_rows.append(
+            {
+                "ticker": ticker,
+                "quantity": float(qty) if qty is not None else 0.0,
+                "avg_price": float(price) if price is not None else 0.0,
+                "asset_type": row.get("asset_type") or "stock",
+                "value_override": row.get("value_override"),
+                "confidence": confidence,
+                "needs_review": confidence < 0.80,
+                "notes": notes,
+            }
+        )
+
+    markdown_preview = extract_pdf_markdown(content_bytes) if ext == "pdf" else ""
+    return {
+        "filename": filename,
+        "extraction_method": "llm_multimodal" if is_unstructured else "tabular_parser",
+        "rows": preview_rows,
+        "markdown_preview": markdown_preview,
+        "summary": {
+            "rows_accepted": diagnostics.get("rows_accepted", len(preview_rows)),
+            "rows_dropped_summary_labels": diagnostics.get("dropped_summary_rows", 0),
+            "rows_dropped_missing_data": diagnostics.get("dropped_missing_data_rows", 0),
+            "duplicate_tickers_merged": diagnostics.get("duplicate_tickers_merged", 0),
+            "columns_ignored": diagnostics.get("columns_ignored", []),
+            "ticker_check_completed": ticker_check.get("checked", False),
+            "unresolved_tickers": sorted(unresolved_set),
+        },
+    }

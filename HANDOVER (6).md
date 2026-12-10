@@ -864,3 +864,20 @@ git log --all -p | findstr /i "SUPABASE_SERVICE_KEY GOOGLE_API_KEY SUPABASE_JWT_
 
 - `MarketAutoencoder` Test ROC-AUC: **0.7146** (`p95` threshold `0.1326`)
 - `MultimodalRiskNet` Test MAE (0–100): **0.266**
+
+
+---
+
+## Phase 3 — Human-in-the-Loop (HITL) Document Ingestion + VDU/OCR & QLoRA Notebooks
+
+**Date:** 2026-12-09
+
+### What Was Built
+1. **HITL Extraction & Preview Backend (`backend/app/engine/data_loader.py`, `backend/app/routers/portfolios.py`):**
+   - Added `extract_pdf_markdown()` (`pdfplumber` table-to-Markdown + `fitz` fallback) and `preview_portfolio_file()` returning editable rows with per-row `confidence` scores, unresolved-ticker flags, and extracted Markdown preview.
+   - Added `POST /portfolios/{id}/upload/preview` and `POST /portfolios/{id}/upload/confirm` (keeping legacy `/upload` backwards-compatible).
+2. **HITL Review UI (`frontend/src/components/DocumentUploadHITLModal.jsx`):**
+   - Institutional modal triggered on file upload in `PortfolioDetail.jsx`, allowing users to inspect confidence badges, edit/add/delete rows, preview extracted PDF Markdown, and approve saving to Supabase.
+3. **Colab GPU Notebooks (Weeks 4, 6 & 8):**
+   - `notebooks/02_visual_document_understanding_ocr.ipynb`: Synthetic broker statement renderer + Ultralytics YOLO layout detection + Field-Level Accuracy benchmark (`data_loader.py`).
+   - `notebooks/03_lora_peft_financial_hebrew.ipynb`: Complete QLoRA/LoRA (`peft` + `trl` + `bitsandbytes`) fine-tuning pipeline for `Qwen/Qwen2.5-3B-Instruct` on compliant Hebrew financial analyst notes + automated compliance/structure evaluator.

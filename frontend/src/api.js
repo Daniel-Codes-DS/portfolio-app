@@ -64,6 +64,24 @@ export const api = {
     });
   },
 
+  previewUploadFile: (token, id, file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return request(`/portfolios/${id}/upload/preview`, {
+      method: "POST",
+      token,
+      body: formData,
+      isFormData: true,
+    });
+  },
+
+  confirmUploadHoldings: (token, id, holdings) =>
+    request(`/portfolios/${id}/upload/confirm`, {
+      method: "POST",
+      token,
+      body: holdings,
+    }),
+
   runAnalysis: (token, id) => request(`/portfolios/${id}/analysis`, { method: "POST", token }),
   getHistory:  (token, id) => request(`/portfolios/${id}/analysis`, { token }),
   getAnalysis: (token, portfolioId, analysisId) =>

@@ -380,12 +380,11 @@ portfolio-app/
 * **Backend ML & NLP:** משקולות `.pt` + חבילת `numpy_inference.npz` קלת-משקל (פועלת ב-Render מתחת ל-512 MB RAM בלי `torch`), מנוע `ProsusAI/finbert` ב-`sentiment.py` (עם גיבוי Google News RSS ו-Gemini לענן), וראוטר `/ml` (`POST /ml/predict/{portfolio_id}`, `GET /ml/metrics`) + מיגרציה `database/migrations/002_ml_predictions.sql`.
 * **Frontend:** נוסף רכיב `SentimentAndRiskPanel.jsx` בתוך [PortfolioDetail.jsx](file:///c:/העברית/מדע המידע/portfolio-app/frontend/src/pages/PortfolioDetail.jsx) כולל 4 מדדי סיכום, טבלת אחזקות וטבלת בנצ'מרק אימות.
 
-### שלב 3 — שדרוג עיבוד מסמכים (HITL + Visual Doc Parsing) וכוונון עדין ב-LoRA (שבועות 4, 6–8)
-* **צנרת מסמכים + HITL:** שדרוג [data_loader.py](file:///c:/העברית/מדע המידע/portfolio-app/backend/app/engine/data_loader.py) (PDF→Markdown, ניקוי רעש, Confidence Score לשורה) + endpoints `/upload/preview` ו-`/upload/confirm` + חלון `DocumentUploadHITLModal.jsx` לתיקון ואישור אנושי לפני שמירה ל-`holdings`.
+### שלב 3 — שדרוג עיבוד מסמכים (HITL + Visual Doc Parsing) וכוונון עדין ב-LoRA (שבועות 4, 6–8) — הושלם ✅
+* **צנרת מסמכים + HITL:** שודרג [data_loader.py](file:///c:/העברית/מדע המידע/portfolio-app/backend/app/engine/data_loader.py) (`extract_pdf_markdown` עם `pdfplumber`/`fitz`, חישוב `confidence` לכל שורה ו-`preview_portfolio_file`), נוספו endpoints `POST /portfolios/{id}/upload/preview` ו-`POST /portfolios/{id}/upload/confirm` ב-[portfolios.py](file:///c:/העברית/מדע המידע/portfolio-app/backend/app/routers/portfolios.py), ונבנה חלון אישור ותיקון אנושי [DocumentUploadHITLModal.jsx](file:///c:/העברית/מדע המידע/portfolio-app/frontend/src/components/DocumentUploadHITLModal.jsx) המשולב ב-[PortfolioDetail.jsx](file:///c:/העברית/מדע המידע/portfolio-app/frontend/src/pages/PortfolioDetail.jsx).
 * **מחברות Colab (שבועות 4, 6, 8):**
-  * `02_visual_document_understanding_ocr.ipynb`: השוואת זיהוי אזורי טבלאות (YOLO/Layout) + Donut/DeepSeek-OCR/Gemini על דוחות ברוקר.
-  * `03_lora_peft_financial_hebrew.ipynb`: כוונון עדין עם `PEFT / LoRA` על מודל פתוח קטן לסגנון אנליסט תקני בעברית + הערכת `Base` מול `LoRA`.
-* **תנאי סיום (DoD):** העלאת קובץ עוברת שלב תצוגה מקדימה ואישור אנושי; מחברות Colab מופקות עם גרפי Loss ותוצאות השוואת Base/LoRA.
+  * [02_visual_document_understanding_ocr.ipynb](file:///c:/העברית/מדע המידע/portfolio-app/notebooks/02_visual_document_understanding_ocr.ipynb): יצירת דוחות ברוקר סינתטיים, זיהוי אזורי טבלה (YOLO) ובנצ'מרק דיוק חילוץ ברמת שדה (`Ticker`, `Quantity`, `Avg Price`).
+  * [03_lora_peft_financial_hebrew.ipynb](file:///c:/העברית/מדע המידע/portfolio-app/notebooks/03_lora_peft_financial_hebrew.ipynb): צנרת כוונון עדין QLoRA/LoRA (`peft` + `trl` + `bitsandbytes`) ל-`Qwen/Qwen2.5-3B-Instruct` בעברית פיננסית תקנית + בודק ציות אוטומטי Base מול LoRA.
 
 ### שלב 4 — סוכנים עם כלים + שרת `FastMCP` + מעקות בטיחות וביקורת (שבועות 11–13)
 * **Tool-Using Agents:** יצירת `agent_tools.py` וחיבור CrewAI ב-[ai_analysis.py](file:///c:/העברית/מדע המידע/portfolio-app/backend/app/engine/ai_analysis.py) לכלים אמיתיים (RAG, ML, FinBERT, סימולציית איזון).
