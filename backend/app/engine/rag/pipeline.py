@@ -7,7 +7,7 @@ import time
 from typing import Dict, List, Optional
 
 from google import genai
-from app.config import GOOGLE_API_KEY, PRIMARY_MODEL, genai_model_name
+from app.config import FALLBACK_MODEL, GOOGLE_API_KEY, PRIMARY_MODEL, genai_model_name
 from app.engine.rag.embeddings import embed_query
 from app.engine.rag.hybrid_search import search
 from app.engine.rag.reranker import compress, rerank, resolve_reranker_mode
@@ -228,11 +228,19 @@ def answer_question(
     )
 
     client = genai.Client(api_key=GOOGLE_API_KEY)
-    resp = client.models.generate_content(
-        model=genai_model_name(PRIMARY_MODEL),
-        contents=prompt,
-        config={"temperature": 0.2},
-    )
+    try:
+        resp = client.models.generate_content(
+            model=genai_model_name(PRIMARY_MODEL),
+            contents=prompt,
+            config={"temperature": 0.2},
+        )
+    except Exception as exc:
+        logger.warning("RAG primary model failed (%s); retrying with fallback %s", exc, FALLBACK_MODEL)
+        resp = client.models.generate_content(
+            model=genai_model_name(FALLBACK_MODEL),
+            contents=prompt,
+            config={"temperature": 0.2},
+        )
     answer_text = (resp.text or "").strip() or not_found_phrase
 
     groundedness, warnings = _evaluate_groundedness(answer_text, sources, full_contents)
