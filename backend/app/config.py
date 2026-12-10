@@ -13,8 +13,8 @@ SUPABASE_JWT_SECRET = os.environ.get("SUPABASE_JWT_SECRET", "")    # לאימו�
 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
 
-PRIMARY_MODEL = os.environ.get("PRIMARY_MODEL", "gemini/gemini-3.1-flash-lite")
-FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL", "gemini/gemini-3.5-flash")
+PRIMARY_MODEL = os.environ.get("PRIMARY_MODEL", "gemini/gemini-3.5-flash")
+FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL", "gemini/gemini-3.1-flash-lite")
 
 INFERENCE_MODE = os.environ.get("INFERENCE_MODE", "cloud").strip().lower()
 EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "gemini-embedding-001")

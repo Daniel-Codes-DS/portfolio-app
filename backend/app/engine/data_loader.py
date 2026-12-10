@@ -12,7 +12,7 @@ import logging
 import yfinance as yf
 from google import genai
 from google.genai import types
-from app.config import GOOGLE_API_KEY, PRIMARY_MODEL
+from app.config import FALLBACK_MODEL, GOOGLE_API_KEY, PRIMARY_MODEL, genai_model_name
 logger = logging.getLogger(__name__)
 
 REQUIRED_COLUMNS = {"ticker", "quantity", "avg_price"}
@@ -276,10 +276,17 @@ def extract_holdings_via_llm(filename, content_bytes):
     mime_type = MIME_TYPES.get(ext, "application/octet-stream")
 
     client = genai.Client(api_key=GOOGLE_API_KEY)
-    response = client.models.generate_content(
-        model=PRIMARY_MODEL.split("/", 1)[-1],
-        contents=[types.Part.from_bytes(data=content_bytes, mime_type=mime_type), EXTRACTION_PROMPT],
-    )
+    try:
+        response = client.models.generate_content(
+            model=genai_model_name(PRIMARY_MODEL),
+            contents=[types.Part.from_bytes(data=content_bytes, mime_type=mime_type), EXTRACTION_PROMPT],
+        )
+    except Exception as exc:
+        logger.warning("LLM extraction primary model failed (%s); retrying with fallback", exc)
+        response = client.models.generate_content(
+            model=genai_model_name(FALLBACK_MODEL),
+            contents=[types.Part.from_bytes(data=content_bytes, mime_type=mime_type), EXTRACTION_PROMPT],
+        )
 
     text = response.text.strip()
     if text.startswith("```"):
